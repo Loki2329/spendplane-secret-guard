@@ -4,7 +4,30 @@ const OPTIONAL_MATCHES = [
   ['slack', 'https://app.slack.com/*']
 ];
 
+// Sites that already get the content script; the all-sites script skips them so nothing is injected twice
+// (rules.js and detector.js declare top-level constants, so a second injection would throw).
+const BUILT_IN = chrome.runtime.getManifest().host_permissions;
+
+async function syncAllSites() {
+  const id = 'spendplane-all-sites';
+  const granted = await chrome.permissions.contains({ origins: ['<all_urls>'] });
+  const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [id] });
+  if (granted && existing.length === 0) {
+    await chrome.scripting.registerContentScripts([{
+      id,
+      matches: ['<all_urls>'],
+      excludeMatches: [...BUILT_IN, ...OPTIONAL_MATCHES.map(([, origin]) => origin)],
+      js: ['src/rules.js', 'src/detector.js', 'src/content.js'],
+      runAt: 'document_start',
+      persistAcrossSessions: true
+    }]);
+  } else if (!granted && existing.length) {
+    await chrome.scripting.unregisterContentScripts({ ids: [id] });
+  }
+}
+
 async function syncOptionalScripts() {
+  await syncAllSites();
   for (const [name, origin] of OPTIONAL_MATCHES) {
     const id = `spendplane-${name}`;
     const granted = await chrome.permissions.contains({ origins: [origin] });

@@ -1,4 +1,5 @@
 const OPTIONAL = [
+  ['All websites', '<all_urls>'],
   ['github.com', 'https://github.com/*'], ['gist.github.com', 'https://gist.github.com/*'],
   ['stackoverflow.com', 'https://stackoverflow.com/*'], ['discord.com', 'https://discord.com/*'],
   ['app.slack.com', 'https://app.slack.com/*']

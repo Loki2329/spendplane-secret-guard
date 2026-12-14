@@ -40,10 +40,12 @@ function indexed(rule) {
 
 function findSecrets(text) {
   if (typeof text !== 'string' || text.length === 0) return [];
+  // Every supported credential has an uppercase marker, digit, or punctuation in its format.
+  if (!/[A-Z0-9_./:=+-]/.test(text)) return [];
   const matches = [];
   const lower = text.toLowerCase();
   for (const rule of secretRules) {
-    if (rule.hint && !text.includes(rule.hint)) continue;
+    if (rule.hint && !lower.includes(rule.hint.toLowerCase())) continue;
     if (rule.keywords?.length && !rule.keywords.some((keyword) => lower.includes(keyword))) continue;
     const regex = indexed(rule);
     regex.lastIndex = 0;
@@ -67,10 +69,19 @@ function findSecrets(text) {
   return result.sort((a, b) => a.index - b.index);
 }
 
-function redact(text) {
+function redact(text, existingMap = new Map()) {
   const found = findSecrets(text);
   const numbers = new Map();
   const byValue = new Map();
+  for (const [placeholder, value] of existingMap) {
+    if (typeof value === 'string') byValue.set(value, placeholder);
+  }
+  for (const placeholder of existingMap.keys()) {
+    const match = /^\[([A-Z0-9_]+)_(\d+)\]$/.exec(placeholder);
+    if (!match) continue;
+    const ruleId = match[1].toLowerCase();
+    numbers.set(ruleId, Math.max(numbers.get(ruleId) || 0, Number(match[2])));
+  }
   for (const item of found) {
     if (!byValue.has(item.value)) {
       if (!numbers.has(item.ruleId)) numbers.set(item.ruleId, 0);
@@ -87,7 +98,7 @@ function redact(text) {
   }
   return {
     text: result,
-    found: found.map(({ ruleId, label, replacement }) => ({ ruleId, label, placeholder: replacement }))
+    found: found.map(({ ruleId, label, replacement, value }) => ({ ruleId, label, placeholder: replacement, value }))
   };
 }
 

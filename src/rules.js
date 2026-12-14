@@ -1,8 +1,10 @@
 // Assignment-style prefixes (NAME=value) capture only the value, so the variable name stays readable.
 const token = (id, label, prefix, body = '[A-Za-z0-9_\\-]{20,}') => {
   const valueOnly = prefix.endsWith('=\\s*');
+  const hint = /^([A-Za-z0-9_-]{3,})/.exec(prefix)?.[1];
   return {
     id, label, placeholder: `[${id.toUpperCase()}_1]`,
+    ...(hint ? { hint } : {}),
     regex: new RegExp(`\\b${prefix}${valueOnly ? `(${body})` : body}\\b`, 'g')
   };
 };

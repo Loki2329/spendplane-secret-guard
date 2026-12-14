@@ -12,11 +12,16 @@ async function syncAllSites() {
   const id = 'spendplane-all-sites';
   const granted = await chrome.permissions.contains({ origins: ['<all_urls>'] });
   const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [id] });
+  const excludeMatches = [...BUILT_IN, ...OPTIONAL_MATCHES.map(([, origin]) => origin)];
+  if (granted && existing.length && JSON.stringify(existing[0].excludeMatches || []) !== JSON.stringify(excludeMatches)) {
+    // An update added built-in sites: refresh the skip list so nothing is injected twice.
+    await chrome.scripting.updateContentScripts([{ id, excludeMatches }]);
+  }
   if (granted && existing.length === 0) {
     await chrome.scripting.registerContentScripts([{
       id,
       matches: ['<all_urls>'],
-      excludeMatches: [...BUILT_IN, ...OPTIONAL_MATCHES.map(([, origin]) => origin)],
+      excludeMatches,
       js: ['src/rules.js', 'src/detector.js', 'src/content.js'],
       runAt: 'document_start',
       persistAcrossSessions: true

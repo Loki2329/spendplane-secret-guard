@@ -43,6 +43,13 @@ test('reuses placeholders for duplicate values and numbers distinct values', () 
   assert.equal(result.found.length, 3);
 });
 
+test('continues placeholder numbering from values already in the same field', () => {
+  const existingMap = new Map([['[OPENAI_API_KEY_1]', fake('sk-proj-')]]);
+  const result = redact(fake('sk-proj-', 32, 'b'), existingMap);
+  assert.equal(result.text, '[OPENAI_API_KEY_2]');
+  assert.equal(result.found[0].value, fake('sk-proj-', 32, 'b'));
+});
+
 test('does not redact common false positives or examples', () => {
   const text = `UUID ${uuid} SHA ${'abcdef1234567890'.repeat(2)} data:image/png;base64,${'A'.repeat(80)} color #7c3aed integrity sha512-${'a'.repeat(64)} sk-... YOUR_API_KEY`;
   assert.deepEqual(findSecrets(text), []);
@@ -79,7 +86,7 @@ test('content scripts load together in one shared scope, as Chrome injects them'
   const listeners = {};
   const context = vm.createContext({
     location: { hostname: 'chatgpt.com' },
-    chrome: { storage: { local: { get: (_k, cb) => cb({}), set: () => {} }, onChanged: { addListener: () => {} } } },
+    chrome: { runtime: { getURL: (path) => path }, storage: { local: { get: (_k, cb) => cb({}), set: () => {} }, onChanged: { addListener: () => {} } } },
     document: { addEventListener: (type, fn) => { listeners[type] = fn; } },
     Element: class {}, setTimeout, console
   });
@@ -89,4 +96,18 @@ test('content scripts load together in one shared scope, as Chrome injects them'
   }
   assert.equal(typeof listeners.paste, 'function');
   assert.equal(typeof listeners.drop, 'function');
+});
+
+test('the per-editor value map is never passed to chrome.storage', () => {
+  const source = fs.readFileSync(new URL('../src/content.js', import.meta.url), 'utf8');
+  const storageCalls = source.match(/chrome\.storage[^\n]*/g)?.join('\n') || '';
+  assert.doesNotMatch(storageCalls, /redactionsByEditor|valueMap/);
+});
+
+test('the same value pasted again into a field keeps its placeholder', () => {
+  const key = 'sk-' + 'proj-' + 'Ab3dE5gH7jK9mN1pQ3sT5vX7zB9';
+  const existing = new Map([['[OPENAI_API_KEY_1]', key]]);
+  assert.equal(redact(`again ${key}`, existing).text, 'again [OPENAI_API_KEY_1]');
+  const other = 'sk-' + 'proj-' + 'Zz9yX8wV7uT6sR5qP4oN3mL2kJ1';
+  assert.equal(redact(other, existing).text, '[OPENAI_API_KEY_2]');
 });

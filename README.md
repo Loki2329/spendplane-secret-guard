@@ -4,6 +4,10 @@
 
 Secret Guard checks pasted and dropped text in your browser and replaces recognized credentials with readable placeholders before insertion. For example, an OpenAI project key becomes `[OPENAI_API_KEY_1]`; a small notice shows what was replaced. If you really meant to paste the original, click **Allow next paste** and paste again within 30 seconds.
 
+When a field contains masked values, click the Spendplane eye to see the real values on your screen; they are never sent. The reveal stays in memory and disappears when the field is cleared or the page reloads.
+
+<!-- demo.gif -->
+
 ## Supported sites
 
 ChatGPT, Claude, Gemini, Perplexity, Poe, Microsoft Copilot, Mistral Le Chat, and DeepSeek Chat. Optional protection is available for GitHub, GitHub Gist, Stack Overflow, Discord, and Slack after you turn on each site in the popup.

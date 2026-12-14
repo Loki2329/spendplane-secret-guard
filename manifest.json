@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Spendplane Secret Guard",
+  "version": "0.1.0",
+  "description": "Replace exposed secrets before they reach browser based AI chats.",
+  "permissions": ["storage", "scripting"],
+  "host_permissions": [
+    "https://chatgpt.com/*",
+    "https://chat.openai.com/*",
+    "https://claude.ai/*",
+    "https://gemini.google.com/*",
+    "https://*.perplexity.ai/*",
+    "https://poe.com/*",
+    "https://copilot.microsoft.com/*",
+    "https://chat.mistral.ai/*",
+    "https://chat.deepseek.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://github.com/*",
+    "https://gist.github.com/*",
+    "https://stackoverflow.com/*",
+    "https://discord.com/*",
+    "https://app.slack.com/*"
+  ],
+  "background": { "service_worker": "src/background.js" },
+  "action": {
+    "default_title": "Spendplane Secret Guard",
+    "default_popup": "src/popup.html",
+    "default_icon": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "content_scripts": [{
+    "matches": [
+      "https://chatgpt.com/*", "https://chat.openai.com/*", "https://claude.ai/*",
+      "https://gemini.google.com/*", "https://*.perplexity.ai/*", "https://poe.com/*",
+      "https://copilot.microsoft.com/*", "https://chat.mistral.ai/*", "https://chat.deepseek.com/*"
+    ],
+    "js": ["src/rules.js", "src/detector.js", "src/content.js"],
+    "run_at": "document_start"
+  }]
+}

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Spendplane Secret Guard</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <header><img src="../icons/icon48.png" alt=""><div><strong>Secret Guard</strong><small>Private by design</small></div></header>
+    <label class="switch-row" for="enabled"><span>Protection</span><input id="enabled" type="checkbox"><span class="slider"></span></label>
+    <section class="caught"><div><strong id="total">0</strong><span>Secrets caught</span></div><ul id="counts"></ul></section>
+    <label class="site-row" for="site-disabled"><span>Disable on this site</span><input id="site-disabled" type="checkbox"></label>
+    <section class="optional"><h2>Optional sites</h2><p>Allow Secret Guard to protect these sites too.</p><div id="optional-sites"></div></section>
+    <footer>
+      <a href="https://spendplane.com/pricing?utm_source=secret-guard&amp;utm_medium=extension" target="_blank" rel="noreferrer">Protect your whole team: company keyword lists, audit log →</a>
+      <a href="https://spendplane.com/docs/quickstart?utm_source=secret-guard&amp;utm_medium=extension" target="_blank" rel="noreferrer">Using Claude Code or Cursor? Those don't run in the browser: use Spendplane Gateway →</a>
+    </footer>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>
